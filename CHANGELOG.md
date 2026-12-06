@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.13
+- plugin.json now points at the GitHub repo (source, plugin, manual and changelog URLs), as the VCV Library requires.
+- First GitHub release.
+
 ## 2.0.12
 - Removed the shading: the panel is now the transparent layout placed directly on the photo (no cell tint, no header band).
 
