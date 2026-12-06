@@ -1,0 +1,9 @@
+3000 trials | NaN/Inf: 0 | peak >3x stock: 66 (2.20%) | max peak 431.5
+unintended self-oscillation still running at the end (LOOP<=1): 2
+LOOP>1 (overdrive) trials: 408 self-oscillating: 23 max peak 30.25
+   1060 tiny 431.5 74.94 3.797e-08 LOOP 0.9324
+   101473 tiny 422.6 40.06 5.549e-32 LOOP 0.9870
+   1048 max192k 379.4 48.45 0.08031 LOOP 0.8070
+   100194 max192k 355.2 60.44 1.929e-05 LOOP 0.8607
+   582 max 169.5 1.783 5.369 LOOP 0.9573
+   100227 tiny 126.7 11.74 2.306e-12 LOOP 0.9736

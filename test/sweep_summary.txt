@@ -1,0 +1,34 @@
+baseline peaks {'default': 1.51, 'max': 1.07, 'freeze': 1.07, 'tiny': 7.54, 'nodiff': 1.4, 'max192k': 1.38, 'max44k': 1.21}
+L AP1   blowup below<= None above>= None (0 cases [])  runaway below<= None above>= None
+L DL1   blowup below<= None above>= None (0 cases [])  runaway below<= None above>= None
+L AP2   blowup below<= None above>= None (0 cases [])  runaway below<= None above>= None
+L DL2   blowup below<= None above>= None (0 cases [])  runaway below<= None above>= None
+R AP1   blowup below<= None above>= None (0 cases [])  runaway below<= None above>= None
+R DL1   blowup below<= None above>= None (0 cases [])  runaway below<= None above>= None
+R AP2   blowup below<= None above>= None (0 cases [])  runaway below<= None above>= None
+R DL2   blowup below<= None above>= None (0 cases [])  runaway below<= None above>= None
+TAP1    blowup below<= None above>= None (0 cases [])  runaway below<= None above>= None
+TAP2    blowup below<= None above>= None (0 cases [])  runaway below<= None above>= None
+TAP3    blowup below<= None above>= None (0 cases [])  runaway below<= None above>= None
+TAP4    blowup below<= None above>= None (0 cases [])  runaway below<= None above>= None
+TAP5    blowup below<= None above>= None (0 cases [])  runaway below<= None above>= None
+TAP6    blowup below<= None above>= None (0 cases [])  runaway below<= None above>= None
+TAP7    blowup below<= None above>= None (0 cases [])  runaway below<= None above>= None
+IN AP1  blowup below<= None above>= None (0 cases [])  runaway below<= None above>= None
+IN AP2  blowup below<= None above>= None (0 cases [])  runaway below<= None above>= None
+IN AP3  blowup below<= None above>= None (0 cases [])  runaway below<= None above>= None
+IN AP4  blowup below<= None above>= None (0 cases [])  runaway below<= None above>= None
+TK G1   blowup below<= None above>= None (0 cases [])  runaway below<= None above>= None
+TK G2   blowup below<= None above>= 0.9429 (4 cases ['tiny'])  runaway below<= None above>= None
+IN G1   blowup below<= None above>= None (0 cases [])  runaway below<= None above>= None
+IN G2   blowup below<= None above>= None (0 cases [])  runaway below<= None above>= None
+LFO1    blowup below<= None above>= None (0 cases [])  runaway below<= None above>= None
+LFO2    blowup below<= None above>= 1.5 (5 cases ['tiny'])  runaway below<= None above>= None
+LFO3    blowup below<= None above>= None (0 cases [])  runaway below<= None above>= None
+LFO4    blowup below<= None above>= 1.0 (5 cases ['tiny'])  runaway below<= None above>= None
+EXCUR   blowup below<= None above>= 1.5 (1 cases ['tiny'])  runaway below<= None above>= None
+GLOBAL  blowup below<= -4.0 above>= 1.0 (38 cases ['freeze', 'max', 'max192k', 'max44k', 'nodiff', 'tiny'])  runaway below<= None above>= 3.5
+TWIST   blowup below<= -90.0 above>= None (1 cases ['tiny'])  runaway below<= -90.0 above>= None
+SPLIT   blowup below<= None above>= None (0 cases [])  runaway below<= None above>= None
+LOOP    blowup below<= None above>= 1.1571 (11 cases ['max192k', 'tiny'])  runaway below<= None above>= 1.1143
+DC CUT  blowup below<= None above>= None (0 cases [])  runaway below<= None above>= None

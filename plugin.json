@@ -1,0 +1,23 @@
+{
+  "slug": "Rift",
+  "name": "Rift",
+  "version": "2.0.12",
+  "license": "GPL-3.0-or-later",
+  "brand": "JingleEngle",
+  "author": "John Winter Engle",
+  "authorEmail": "",
+  "authorUrl": "https://jingleengle.com",
+  "pluginUrl": "",
+  "manualUrl": "",
+  "sourceUrl": "",
+  "donateUrl": "",
+  "changelogUrl": "",
+  "modules": [
+    {
+      "slug": "Rift",
+      "name": "Rift",
+      "description": "Circuit-bent Valley Plateau: every hidden constant of the Dattorro plate exposed as a knob, ordered by sonic impact, with tested safe limits.",
+      "tags": ["Reverb", "Effect", "Stereo"]
+    }
+  ]
+}
