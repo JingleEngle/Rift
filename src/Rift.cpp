@@ -81,6 +81,7 @@ struct Rift : Module {
 
     // Bend bookkeeping
     int bendCounter = 0;
+    float lastSlewKnob = -1.f;
     dsp::SchmittTrigger bendResetTrigger, bendRandomTrigger;
     dsp::ClockDivider lightDivider;
 
@@ -177,6 +178,7 @@ struct Rift : Module {
 
     void onSampleRateChange(const SampleRateChangeEvent& e) override {
         reverb.setSampleRate(e.sampleRate);
+        lastSlewKnob = -1.f;
         envelope.setSampleRate(e.sampleRate);
         bendCounter = 0;
         pushBends();
@@ -205,7 +207,11 @@ struct Rift : Module {
         if (inputs[BEND_AMOUNT_CV_INPUT].isConnected())
             amount += inputs[BEND_AMOUNT_CV_INPUT].getVoltage() * 0.1f;
         amount = clamp(amount, 0.f, 1.f);
-        reverb.setSlew(0.001 * std::pow(2000.0, (double)params[BEND_SLEW_PARAM].getValue()));
+        const float slewKnob = params[BEND_SLEW_PARAM].getValue();
+        if (slewKnob != lastSlewKnob) {   // exp() only when the SLEW knob moves
+            lastSlewKnob = slewKnob;
+            reverb.setSlew(0.001 * std::pow(2000.0, (double)slewKnob));
+        }
         for (int i = 0; i < NUM_BENDS; ++i) {
             const BendSpec& s = kBends[i];
             float v = params[BEND_PARAM + i].getValue();
@@ -323,7 +329,8 @@ struct Rift : Module {
 
         float preDelayCVSens = preDelayCVSensState ? preDelayLowSens : preDelayNormSens;
         preDelay = params[PRE_DELAY_PARAM].getValue();
-        preDelay += 0.5f * (std::pow(2.f, inputs[PRE_DELAY_CV_INPUT].getVoltage() * preDelayCVSens) - 1.f);
+        if (inputs[PRE_DELAY_CV_INPUT].isConnected())   // pow() only when CV is patched
+            preDelay += 0.5f * (std::pow(2.f, inputs[PRE_DELAY_CV_INPUT].getVoltage() * preDelayCVSens) - 1.f);
 
         size = inputs[SIZE_CV_INPUT].getVoltage() * params[SIZE_CV_PARAM].getValue() * 0.1f;
         size += params[SIZE_PARAM].getValue();

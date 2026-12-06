@@ -60,6 +60,18 @@ public:
         return fr == T(0) ? a : a + fr * (tap(i + 1) - a);
     }
 
+    // Hot-path fractional tap with the index already clamped to [0, l-2] and
+    // the fraction precomputed (see RiftReverb::updateTimes). No checks.
+    inline T tapPre(int64_t i, T fr) const {
+        int64_t j = w - i;
+        if (j < 0) j += l;
+        const T a = buffer[(size_t)j];
+        if (fr == T(0)) return a;
+        int64_t k = j - 1;
+        if (k < 0) k += l;
+        return a + fr * (buffer[(size_t)k] - a);
+    }
+
     inline void setDelayTime(double d) {
         if (!(d == d)) d = 0.0;              // NaN guard
         d = clampv(d, 0.0, (double)(l - 2));

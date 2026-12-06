@@ -85,16 +85,22 @@ void RiftReverb::setPreDelay(double s) {
 }
 
 void RiftReverb::setTankHighCutPitch(double p) {
+    if (p == tankHighPitch) return;
+    tankHighPitch = p;
     double f = 440.0 * std::pow(2.0, p - 5.0);
     lHiCut.setCutoff(f); rHiCut.setCutoff(f);
 }
 
 void RiftReverb::setTankLowCutPitch(double p) {
+    if (p == tankLowPitch) return;
+    tankLowPitch = p;
     double f = 440.0 * std::pow(2.0, p - 5.0);
     lLoCut.setCutoff(f); rLoCut.setCutoff(f);
 }
 
 void RiftReverb::setModShape(double s) {
+    if (s == modShape) return;
+    modShape = s;
     for (auto& l : lfo) l.setRevPoint(s);
 }
 
@@ -104,7 +110,9 @@ void RiftReverb::freeze(bool f) {
 }
 
 void RiftReverb::setSlew(double seconds) {
-    slewCoef = seconds <= 0.0 ? 0.0 : std::exp(-1.0 / (seconds * sampleRate));
+    // One-pole glide, advanced every kSlewBlock samples (1 = every sample;
+    // longer blocks step the delay lengths and click, see test/clicktest.cpp).
+    slewCoef = seconds <= 0.0 ? 0.0 : std::exp(-(double)kSlewBlock / (seconds * sampleRate));
 }
 
 void RiftReverb::setBend(int id, float v) {
@@ -115,11 +123,14 @@ void RiftReverb::setBend(int id, float v) {
     bendTarget[id] = v;
     guardCeiling = 1.0;   // new settings: let the guard re-learn
     if (slewCoef == 0.0) { bendCur[id] = v; applyBend(id, v); }
+    else bendsMoving = NUM_BENDS;   // tickSlew recounts on its next pass
 }
 
 // One-pole glide of every moving bend toward its target, in knob units (so
 // octave-scaled lengths glide exponentially, like turning the knob slowly).
 void RiftReverb::tickSlew() {
+    if (bendsMoving == 0) return;   // nothing gliding: skip the loop entirely
+    int moving = 0;
     for (int i = 0; i < NUM_BENDS; ++i) {
         const float t = bendTarget[i];
         float c = bendCur[i];
@@ -128,7 +139,9 @@ void RiftReverb::tickSlew() {
         if (std::fabs(c - t) < 1e-6f * (kBends[i].maxV - kBends[i].minV)) c = t;
         bendCur[i] = c;
         applyBend(i, c);
+        if (c != t) ++moving;
     }
+    bendsMoving = moving;
 }
 
 void RiftReverb::applyBend(int id, float v) {
@@ -161,6 +174,11 @@ void RiftReverb::updateTimes() {
     for (int i = 0; i < 7; ++i)
         // stock position is Plateau's integer tap; bends scale it fractionally
         taps[i] = clampv((double)(long)(kTapBase[i] * srScale) * g * bend[B_TAP1 + i], 0.0, lineMax);
+    for (int i = 0; i < 7; ++i) {
+        const double t = clampv(taps[i], 0.0, lineMax - 1.0);
+        tapI[i] = (int64_t)t;
+        tapF[i] = t - (double)tapI[i];
+    }
 
     const double inMax = (double)inApf[0].delay.length() - 4.0;
     for (int i = 0; i < 4; ++i)
@@ -191,7 +209,7 @@ void RiftReverb::updateLfos() {
 }
 
 void RiftReverb::process(double inL, double inR) {
-    if (slewCoef != 0.0) tickSlew();
+    if (bendsMoving && ++slewPhase >= kSlewBlock) { slewPhase = 0; tickSlew(); }
     if (timesDirty) updateTimes();
     if (coefsDirty) updateCoefs();
     if (lfoDirty) updateLfos();
@@ -303,22 +321,22 @@ void RiftReverb::process(double inL, double inR) {
     }
 
     double l = lApf1.output;
-    l += lDly1.tapf(taps[0]);
-    l += lDly1.tapf(taps[1]);
-    l -= lApf2.delay.tapf(taps[2]);
-    l += lDly2.tapf(taps[3]);
-    l -= rDly1.tapf(taps[4]);
-    l -= rApf2.delay.tapf(taps[5]);
-    l -= rDly2.tapf(taps[6]);
+    l += lDly1.tapPre(tapI[0], tapF[0]);
+    l += lDly1.tapPre(tapI[1], tapF[1]);
+    l -= lApf2.delay.tapPre(tapI[2], tapF[2]);
+    l += lDly2.tapPre(tapI[3], tapF[3]);
+    l -= rDly1.tapPre(tapI[4], tapF[4]);
+    l -= rApf2.delay.tapPre(tapI[5], tapF[5]);
+    l -= rDly2.tapPre(tapI[6], tapF[6]);
 
     double r = rApf1.output;
-    r += rDly1.tapf(taps[0]);
-    r += rDly1.tapf(taps[1]);
-    r -= rApf2.delay.tapf(taps[2]);
-    r += rDly2.tapf(taps[3]);
-    r -= lDly1.tapf(taps[4]);
-    r -= lApf2.delay.tapf(taps[5]);
-    r -= lDly2.tapf(taps[6]);
+    r += rDly1.tapPre(tapI[0], tapF[0]);
+    r += rDly1.tapPre(tapI[1], tapF[1]);
+    r -= rApf2.delay.tapPre(tapI[2], tapF[2]);
+    r += rDly2.tapPre(tapI[3], tapF[3]);
+    r -= lDly1.tapPre(tapI[4], tapF[4]);
+    r -= lApf2.delay.tapPre(tapI[5], tapF[5]);
+    r -= lDly2.tapPre(tapI[6], tapF[6]);
 
     outDCL.input = l;
     outDCR.input = r;

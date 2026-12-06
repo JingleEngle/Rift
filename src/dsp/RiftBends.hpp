@@ -89,9 +89,9 @@ static const BendSpec kBends[NUM_BENDS] = {
 inline double bendValue(int id, float v) {
     const BendSpec& s = kBends[id];
     switch (s.kind) {
-        case OCT:   return std::pow(2.0, (double)v);
+        case OCT:   return std::exp2((double)v);
         case DEG:   return (double)v * M_PI / 180.0;
-        case LOGHZ: return std::pow(2.0, (double)v);
+        case LOGHZ: return std::exp2((double)v);
         default:    return (double)v;
     }
 }

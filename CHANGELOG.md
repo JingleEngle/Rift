@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.15
+- Performance: about 2.5x less CPU in normal use and about 1.5x less with every bend under CV (test/bench.cpp: roughly 200 → 76 ns per sample typical, 625 → 400 ns worst case, on the build machine). Sound is unchanged: Plateau parity, stress, guard and click tests give the same results as before.
+  - The DSP's per-sample setters now do work only when their value changes (no more recomputing every delay length, filter cutoff, LFO and allpass gain 48,000 times a second).
+  - The bend-glide loop is skipped entirely once nothing is gliding.
+  - Output taps are split into whole and fractional samples once per change, so each of the 14 taps is a plain buffer read.
+  - exp2 instead of pow for octave bends; pre-delay CV and the SLEW knob only call pow/exp when they change or are patched.
+
 ## 2.0.14
 - Plateau section re-arranged to follow Plateau's own panel: DRY | WET, IN LO | IN HI, then SIZE · DIFFUSION · DECAY together, VERB LO | VERB HI, then SPEED · SHAPE · DEPTH. Paired controls sit in wide cells with the attenuverter and jack beside the knob; the damping labels are back to "VERB LO CUT" / "VERB HI CUT".
 

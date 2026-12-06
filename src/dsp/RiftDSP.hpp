@@ -31,16 +31,18 @@ public:
     double outR() const { return rightOut; }
 
     // --- Plateau's front-panel controls (same units as Valley's Dattorro) ---
-    void setTimeScale(double s) { timeScale = std::max(0.0001, s); timesDirty = true; }
+    // Setters are called every sample by the module: each one only does work
+    // (and only marks state dirty) when its value actually changes.
+    void setTimeScale(double s) { s = std::max(0.0001, s); if (s != timeScale) { timeScale = s; timesDirty = true; } }
     void setPreDelay(double seconds);
-    void setInputLowCutPitch(double p)  { inputLowCut  = 440.0 * std::pow(2.0, p - 5.0); }
-    void setInputHighCutPitch(double p) { inputHighCut = 440.0 * std::pow(2.0, p - 5.0); }
+    void setInputLowCutPitch(double p)  { if (p != inLowPitch)  { inLowPitch = p;  inputLowCut  = 440.0 * std::pow(2.0, p - 5.0); } }
+    void setInputHighCutPitch(double p) { if (p != inHighPitch) { inHighPitch = p; inputHighCut = 440.0 * std::pow(2.0, p - 5.0); } }
     void enableInputDiffusion(bool e) { diffuseInput = e ? 1.0 : 0.0; }
     void setDecay(double d) { d = clampv(d, 0.0, 1.0); if (d != decayParam) { decayParam = d; guardCeiling = 1.0; } }
-    void setDiffusion(double d) { diffusion = clampv(d, 0.0, 10.0); coefsDirty = true; }
+    void setDiffusion(double d) { d = clampv(d, 0.0, 10.0); if (d != diffusion) { diffusion = d; coefsDirty = true; } }
     void setTankHighCutPitch(double p);
     void setTankLowCutPitch(double p);
-    void setModSpeed(double s) { modSpeed = s; lfoDirty = true; }
+    void setModSpeed(double s) { if (s != modSpeed) { modSpeed = s; lfoDirty = true; } }
     void setModDepth(double d) { modDepth = d; }
     void setModShape(double s);
     void freeze(bool f);
@@ -80,6 +82,8 @@ private:
     double inputLowCut = 13.75, inputHighCut = 14080.0;
     double diffuseInput = 1.0, decayParam = 0.5, diffusion = 10.0;
     double modSpeed = 1.0, modDepth = 0.5;
+    double inLowPitch = -1e9, inHighPitch = -1e9, tankLowPitch = -1e9, tankHighPitch = -1e9, modShape = -1.0;
+    int bendsMoving = 0;   // bends still gliding toward their targets
     bool frozen = false;
     double fade = 1.0, fadeStep = 1.0 / 44100.0, fadeDir = 1.0;
 
@@ -87,8 +91,12 @@ private:
     bool timesDirty = true, coefsDirty = true, lfoDirty = true;
     double lineTime[8] = {};
     double taps[7] = {};
+    int64_t tapI[7] = {};   // taps split into whole + fractional samples once per change
+    double tapF[7] = {};
     float bendTarget[NUM_BENDS], bendCur[NUM_BENDS];
     double slewCoef = 0.0;
+    static constexpr int kSlewBlock = 1;   // 4 was cheaper but stepped delays audibly (clicktest)
+    int slewPhase = 0;
     void applyBend(int id, float v);
     void tickSlew();
     double lfoExcursionPerDepth = 16.0;

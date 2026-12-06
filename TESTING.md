@@ -92,3 +92,15 @@ For each bend, 8 values across its range were rendered in 3 knob setups (default
 | 11 | R AP1 | 2.79 | 22 | LFO1 | 1.80 | 33 | IN AP2 | 0.66 |
 
 The LFO knobs rank low because they are measured at Plateau's default (low) mod depth. With Mod Depth turned up, they move up the list.
+
+## 7. CPU
+
+`test/bench.cpp` drives the DSP the way the module does (knob and CV mapping every sample, bends pushed every 16 samples) at 48 kHz. Median of 6 runs on the build machine, 2.0.15 against 2.0.14:
+
+| Case | 2.0.14 | 2.0.15 |
+|---|---|---|
+| Typical (bends still) | ~200 ns/sample (~1 % of a core) | ~76 ns/sample (~0.4 %) |
+| Worst (all 33 bends moving under CV) | ~625 ns/sample (~3 %) | ~400 ns/sample (~1.9 %) |
+
+The machine is shared, so single runs vary by up to 2x; the ratio is the reliable part.
+
