@@ -14,7 +14,7 @@ def btn(x, y, c='#eee'): els.append(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="3" fi
 for x in (6.2, 15.0, 35.4, 45.9, 54.7): jack(x, P.IO_Y)
 knob(26.2, P.IO_Y, 4.0)
 for i in range(12):
-    x, y = P.cell_knob(i); knob(x, y, 5.0); knob(x - 5.2, y + 9.4, 3.0); jack(x + 5.0, y + 9.4)
+    g = P.plateau_cell(i); knob(*g['knob'], 5.0); knob(*g['atten'], 3.0); jack(*g['jack'])
 by = P.BY
 btn(5.6, by); jack(14.0, by); btn(22.0, by, '#fd0'); btn(29.8, by); jack(37.8, by); btn(46.0, by, '#0f0'); btn(56.0, by, '#0f0')
 for r in range(33):

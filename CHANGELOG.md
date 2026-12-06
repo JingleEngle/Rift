@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.0.14
+- Plateau section re-arranged to follow Plateau's own panel: DRY | WET, IN LO | IN HI, then SIZE · DIFFUSION · DECAY together, VERB LO | VERB HI, then SPEED · SHAPE · DEPTH. Paired controls sit in wide cells with the attenuverter and jack beside the knob; the damping labels are back to "VERB LO CUT" / "VERB HI CUT".
+
 ## 2.0.13
 - plugin.json now points at the GitHub repo (source, plugin, manual and changelog URLs), as the VCV Library requires.
 - First GitHub release.

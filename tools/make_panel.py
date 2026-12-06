@@ -47,7 +47,34 @@ S = 60.96                           # Plateau | bends split (12 HP)
 HEADER_H = 11.6
 LABEL_EM = 8 * 25.4 / 75            # 8 px label (em size in mm)
 
-def cell_knob(i):  return (10.16 + 20.32 * (i % 3), 32.4 + 21.9 * (i // 3))
+# Plateau section, arranged like Plateau's own panel, top to bottom:
+#   DRY | WET  /  IN LO | IN HI  /  SIZE DIFFUSION DECAY  /  VERB LO | VERB HI  /  SPEED SHAPE DEPTH
+# Pair rows use wide, short cells (knob, then attenuverter and jack beside it);
+# triple rows use tall cells (knob over attenuverter and jack).
+PAIR_H, TRIPLE_H, ROW_GAP, PL_Y0 = 14.2, 21.6, 0.4, 24.4
+PL_ROWS = [('pair', [0, 1]), ('pair', [3, 4]), ('triple', [2, 5, 8]), ('pair', [6, 7]), ('triple', [9, 10, 11])]
+
+def plateau_cell(i):
+    """Geometry for Plateau control i (index into CELLS / C++ kCells)."""
+    y = PL_Y0
+    for kind, ids in PL_ROWS:
+        h = PAIR_H if kind == 'pair' else TRIPLE_H
+        if i in ids:
+            c = ids.index(i)
+            if kind == 'pair':
+                x0 = 1.4 + c * (29.08 + 0.0)
+                w = 28.6
+                cx, cy = x0 + w / 2, y + 7.2
+                return dict(kind=kind, rect=(x0, y, w, h), knob=(cx - 7.6, cy + 1.4),
+                            atten=(cx + 2.6, cy + 1.4), jack=(cx + 10.2, cy + 1.4), label=(cx, cy - 4.6))
+            cx = 10.16 + 20.32 * c
+            ky = y + 8.0
+            return dict(kind=kind, rect=(cx - 9.6, y, 19.2, h), knob=(cx, ky),
+                        atten=(cx - 5.2, ky + 9.4), jack=(cx + 5.0, ky + 9.4), label=(cx, ky - 5.7))
+        y += h + ROW_GAP
+    raise IndexError(i)
+
+def cell_knob(i): return plateau_cell(i)['knob']
 IO_Y = 18.8
 BY = 120.4                          # bottom button row
 BEND_COLW, BEND_X0, BEND_Y0, BEND_ROWH = 16.0, S + 1.66, 12.2, 27.8
@@ -56,7 +83,7 @@ def bend_pos(r):
 def tier(r): return 0 if r < 5 else (1 if r < 17 else 2)
 
 CELLS = ['DRY', 'WET', 'SIZE', 'IN LO CUT', 'IN HI CUT', 'DIFFUSION',
-         'VERB LO', 'VERB HI', 'DECAY', 'SPEED', 'SHAPE', 'DEPTH']
+         'VERB LO CUT', 'VERB HI CUT', 'DECAY', 'SPEED', 'SHAPE', 'DEPTH']
 
 # ---------------------------------------------------------------- text → paths
 _font = TTFont(FONT)
@@ -217,11 +244,15 @@ def plateau_section():
     o.append(label('OUT', 50.3, IO_Y - 4.1))
     # control cells
     for i, name in enumerate(CELLS):
-        x, y = cell_knob(i)
-        o.append(cell(x - 9.6, y - 8.0, 19.2, 21.6, DKTEAL, CELLFILL))
-        o.append(rays(x, y, 5.7, 6.9, (-135, -90, 90, 135)))
-        o.append(connector(x - 2.0, x + 0.8, y + 9.4))
-        o.append(label(name, x, y - 5.7))
+        g = plateau_cell(i)
+        o.append(cell(*g['rect'], DKTEAL, CELLFILL))
+        kx, ky = g['knob']
+        if g['kind'] == 'triple':
+            o.append(rays(kx, ky, 5.7, 6.9, (-135, -90, 90, 135)))
+            o.append(connector(kx - 2.0, kx + 0.8, ky + 9.4))
+        else:
+            o.append(rays(kx, ky, 5.7, 6.9, (-135, 135)))
+        o.append(label(name, *g['label']))
     # bottom row
     o.append(cell(1.4, BY - 8.2, S - 2.8, 12.2, DKTEAL, CELLFILL))
     for x, t in [(13.8, 'HOLD'), (32.6, 'CLEAR'), (45.3, 'TUNED'), (55.6, 'DIFF')]:

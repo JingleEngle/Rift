@@ -431,17 +431,35 @@ static const CellDef kCells[12] = {
     {Rift::INPUT_LOW_DAMP_PARAM, Rift::INPUT_LOW_DAMP_CV_PARAM, Rift::INPUT_LOW_DAMP_CV_INPUT, "IN LO CUT"},
     {Rift::INPUT_HIGH_DAMP_PARAM, Rift::INPUT_HIGH_DAMP_CV_PARAM, Rift::INPUT_HIGH_DAMP_CV_INPUT, "IN HI CUT"},
     {Rift::DIFFUSION_PARAM, Rift::DIFFUSION_CV_PARAM, Rift::DIFFUSION_CV_INPUT, "DIFFUSION"},
-    {Rift::REVERB_LOW_DAMP_PARAM, Rift::REVERB_LOW_DAMP_CV_PARAM, Rift::REVERB_LOW_DAMP_CV_INPUT, "VERB LO"},
-    {Rift::REVERB_HIGH_DAMP_PARAM, Rift::REVERB_HIGH_DAMP_CV_PARAM, Rift::REVERB_HIGH_DAMP_CV_INPUT, "VERB HI"},
+    {Rift::REVERB_LOW_DAMP_PARAM, Rift::REVERB_LOW_DAMP_CV_PARAM, Rift::REVERB_LOW_DAMP_CV_INPUT, "VERB LO CUT"},
+    {Rift::REVERB_HIGH_DAMP_PARAM, Rift::REVERB_HIGH_DAMP_CV_PARAM, Rift::REVERB_HIGH_DAMP_CV_INPUT, "VERB HI CUT"},
     {Rift::DECAY_PARAM, Rift::DECAY_CV_PARAM, Rift::DECAY_CV_INPUT, "DECAY"},
     {Rift::MOD_SPEED_PARAM, Rift::MOD_SPEED_CV_PARAM, Rift::MOD_SPEED_CV_INPUT, "SPEED"},
     {Rift::MOD_SHAPE_PARAM, Rift::MOD_SHAPE_CV_PARAM, Rift::MOD_SHAPE_CV_INPUT, "SHAPE"},
     {Rift::MOD_DEPTH_PARAM, Rift::MOD_DEPTH_CV_PARAM, Rift::MOD_DEPTH_CV_INPUT, "DEPTH"},
 };
 static constexpr float kIoY = 18.8f;
-static Vec cellKnob(int i)  { return Vec(10.16f + 20.32f * (i % 3), 32.4f + 21.9f * (i / 3)); }
-static Vec cellAtten(int i) { Vec k = cellKnob(i); return Vec(k.x - 5.2f, k.y + 9.4f); }
-static Vec cellJack(int i)  { Vec k = cellKnob(i); return Vec(k.x + 5.0f, k.y + 9.4f); }
+// Plateau-section control positions in mm (knob, attenuverter, CV jack),
+// generated from tools/make_panel.py plateau_cell(): laid out like Plateau's
+// panel, DRY|WET / IN LO|IN HI / SIZE DIFFUSION DECAY / VERB LO|HI / MOD x3.
+struct CellPos { float k[2], a[2], j[2]; };
+static const CellPos kCellPos[12] = {
+    {{8.10f, 33.00f}, {18.30f, 33.00f}, {25.90f, 33.00f}},  // DRY
+    {{37.18f, 33.00f}, {47.38f, 33.00f}, {54.98f, 33.00f}},  // WET
+    {{10.16f, 61.60f}, {4.96f, 71.00f}, {15.16f, 71.00f}},  // SIZE
+    {{8.10f, 47.60f}, {18.30f, 47.60f}, {25.90f, 47.60f}},  // IN LO CUT
+    {{37.18f, 47.60f}, {47.38f, 47.60f}, {54.98f, 47.60f}},  // IN HI CUT
+    {{30.48f, 61.60f}, {25.28f, 71.00f}, {35.48f, 71.00f}},  // DIFFUSION
+    {{8.10f, 84.20f}, {18.30f, 84.20f}, {25.90f, 84.20f}},  // VERB LO CUT
+    {{37.18f, 84.20f}, {47.38f, 84.20f}, {54.98f, 84.20f}},  // VERB HI CUT
+    {{50.80f, 61.60f}, {45.60f, 71.00f}, {55.80f, 71.00f}},  // DECAY
+    {{10.16f, 98.20f}, {4.96f, 107.60f}, {15.16f, 107.60f}},  // SPEED
+    {{30.48f, 98.20f}, {25.28f, 107.60f}, {35.48f, 107.60f}},  // SHAPE
+    {{50.80f, 98.20f}, {45.60f, 107.60f}, {55.80f, 107.60f}},  // DEPTH
+};
+static Vec cellKnob(int i)  { return Vec(kCellPos[i].k[0], kCellPos[i].k[1]); }
+static Vec cellAtten(int i) { return Vec(kCellPos[i].a[0], kCellPos[i].a[1]); }
+static Vec cellJack(int i)  { return Vec(kCellPos[i].j[0], kCellPos[i].j[1]); }
 
 // Bend section: 9 x 4 grid of cells (knob, attenuverter, CV jack) in rank
 // order, reading left-to-right, top-to-bottom. Knob size marks the tier.
